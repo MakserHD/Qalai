@@ -501,3 +501,8 @@ html.lenis, html.lenis body { height: auto; }
 .zoom-row input[type=range] { flex: 1; accent-color: var(--primary); height: 32px; }
 .zoom-btn { width: 48px; height: 48px; flex: none; border-radius: 50%; background: var(--card); box-shadow: var(--shadow); color: var(--primary); font-size: 1.7rem; font-weight: 800; line-height: 1; display: grid; place-items: center; }
 .zoom-btn:disabled { opacity: .4; }
+
+/* строка «иконка + текст»: текст всегда слева, даже короткий */
+.row.static > .ic:first-child + span { flex: 1; min-width: 0; }
+.consent-lead { margin: 4px 0 10px; font-weight: 700; }
+.consent-safe { margin-top: 12px; background: var(--tint); box-shadow: none; }

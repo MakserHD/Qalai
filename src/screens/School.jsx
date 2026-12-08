@@ -49,13 +49,14 @@ function Consent({ onCancel, onAllow }) {
   return (
     <div className="sheet" onClick={onCancel}>
       <div className="sheet-body" onClick={e => e.stopPropagation()} role="dialog" aria-modal="true">
-        <h2>{tr('Qalai просит доступ к Bilimland', 'Qalai Bilimland-қа рұқсат сұрайды', 'Qalai asks for access to Bilimland')}</h2>
+        <h2>{tr('Qalai просит доступ к Bilimland', 'Qalai Bilimland деректеріне рұқсат сұрайды', 'Qalai asks for access to Bilimland')}</h2>
+        <p className="consent-lead">{tr('Qalai сможет видеть:', 'Qalai мыналарды көре алады:', 'Qalai will be able to see:')}</p>
         <div className="list">
-          <div className="row static"><Icon name="calendar" size={28} /> {tr('Расписание уроков твоего класса', 'Сыныбыңның сабақ кестесі', 'Your class timetable')}</div>
-          <div className="row static"><Icon name="grade" size={28} /> {tr('Твои оценки', 'Сенің бағаларың', 'Your grades')}</div>
-          <div className="row static"><Icon name="lock" size={28} /> {tr('Только чтение. Пароль от Bilimland Qalai не видит.', 'Тек оқу. Qalai Bilimland құпиясөзін көрмейді.', 'Read only. Qalai never sees your Bilimland password.')}</div>
+          <div className="row static"><Icon name="calendar" size={28} /><span>{tr('Расписание уроков твоего класса', 'Сыныбыңның сабақ кестесін', 'Your class timetable')}</span></div>
+          <div className="row static"><Icon name="grade" size={28} /><span>{tr('Твои оценки', 'Бағаларыңды', 'Your grades')}</span></div>
         </div>
-        <p className="muted small"><Icon name="info" size={20} /> {tr('Демо: данные тестовые. Настоящий вход появится после договора с Bilimland.', 'Демо: деректер сынақ үшін. Нақты кіру Bilimland-пен келісімнен кейін қосылады.', 'Demo: test data. Real sign-in comes after an agreement with Bilimland.')}</p>
+        <div className="row static consent-safe"><Icon name="lock" size={28} /><span>{tr('Qalai только смотрит и ничего не меняет. Твой пароль от Bilimland он не видит.', 'Qalai тек қарайды, ештеңені өзгертпейді. Bilimland құпиясөзіңді көрмейді.', 'Qalai only looks and changes nothing. It never sees your Bilimland password.')}</span></div>
+        <p className="muted small"><Icon name="info" size={20} /> {tr('Демо: данные тестовые. Настоящий вход появится после договора с Bilimland.', 'Демо: бұл сынақ деректері. Нақты кіру Bilimland-пен келісім жасалған соң қосылады.', 'Demo: test data. Real sign-in comes after an agreement with Bilimland.')}</p>
         <div className="actions">
           <button className="btn" onClick={onCancel}>{tr('Отмена', 'Болдырмау', 'Cancel')}</button>
           <button className="btn primary" onClick={onAllow}><Icon name="check" size={22} /> {tr('Разрешить', 'Рұқсат беру', 'Allow')}</button>
