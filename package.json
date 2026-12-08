@@ -1,0 +1,34 @@
+{
+  "name": "qalai",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "oxlint",
+    "preview": "vite preview",
+    "test": "node src/lib/insights.test.mjs",
+    "test:e2e": "node tests/e2e/full-flow.mjs http://localhost:4173/",
+    "build:single": "SINGLE=1 vite build"
+  },
+  "dependencies": {
+    "@gsap/react": "^2.1.2",
+    "gsap": "^3.15.1",
+    "lenis": "^1.3.30",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "oxlint": "^1.94.0",
+    "playwright-core": "^1.65.2",
+    "vite": "^8.4.0",
+    "vite-plugin-singlefile": "^2.3.4"
+  },
+  "description": "Qalai: приложение для школьников, которым трудно говорить вслух (хакатон Qoldau, Шымкент 2026)",
+  "license": "MIT"
+}
