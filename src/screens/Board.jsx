@@ -4,9 +4,14 @@ import { addEvent, trustedAdults } from '../lib/store'
 import Icon, { Avatar } from '../components/Icon'
 
 const COLORS = ['#1f2937', '#e5484d', '#f5a524', '#30a46c', '#3e63dd', '#8e4ec6']
+// названия цветов: для экранного диктора и для режима «дальтонизм» (подпись под палитрой)
+const COLOR_NAMES = [
+  { ru: 'Чёрный', kk: 'Қара', en: 'Black' }, { ru: 'Красный', kk: 'Қызыл', en: 'Red' }, { ru: 'Жёлтый', kk: 'Сары', en: 'Yellow' },
+  { ru: 'Зелёный', kk: 'Жасыл', en: 'Green' }, { ru: 'Синий', kk: 'Көк', en: 'Blue' }, { ru: 'Фиолетовый', kk: 'Күлгін', en: 'Purple' },
+]
 
 export default function Board({ onBack }) {
-  const { me, db, show } = useApp()
+  const { me, db, show, cvd } = useApp()
   const tr = useTr()
   const canvas = useRef(null)
   const drawing = useRef(false)
@@ -76,10 +81,11 @@ export default function Board({ onBack }) {
           placeholder={tr('Напиши, что хочешь сказать…', 'Не айтқың келетінін жаз…', 'Write what you want to say…')} />}
       </div>
       {mode === 'draw' && <div className="tools pad-x">
-        {COLORS.map(c => <button key={c} className={'swatch' + (!eraser && color === c ? ' on' : '')} style={{ background: c }} onClick={() => { setColor(c); setEraser(false) }} aria-label={c} />)}
+        {COLORS.map((c, i) => <button key={c} className={'swatch' + (!eraser && color === c ? ' on' : '')} style={{ background: c }} onClick={() => { setColor(c); setEraser(false) }} aria-label={tr(COLOR_NAMES[i])} title={tr(COLOR_NAMES[i])} aria-pressed={!eraser && color === c} />)}
         <button className={'tool' + (eraser ? ' on' : '')} onClick={() => setEraser(!eraser)} aria-label={tr('Ластик', 'Өшіргіш', 'Eraser')}><Icon name="eraser" size={26} /></button>
         <button className="tool" onClick={() => setSize(s => s === 6 ? 14 : s === 14 ? 3 : 6)} aria-label={tr('Толщина', 'Қалыңдық', 'Thickness')}><span className="sizedot" style={{ width: size * 1.8, height: size * 1.8 }} /></button>
         <button className="tool" onClick={clear} aria-label={tr('Очистить', 'Тазалау', 'Clear')}><Icon name="trash" size={26} /></button>
+        {cvd !== 'off' && <span className="color-name" aria-live="polite">{eraser ? tr('Ластик', 'Өшіргіш', 'Eraser') : tr(COLOR_NAMES[COLORS.indexOf(color)])}</span>}
       </div>}
       <div className="actions pad-x">
         <button className="btn" disabled={empty} onClick={() => show({ image: snapshot(), text: text.trim() })}><Icon name="show" size={22} /> {tr('Показать', 'Көрсету', 'Show')}</button>

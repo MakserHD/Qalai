@@ -20,6 +20,7 @@ export default function Settings({ onBack }) {
   const {
     lang, setLang, calm, setCalm, rate, setRate, size, setSize, theme, setTheme,
     accent, setAccent, contrast, setContrast, sound, setSound, resetSettings, say,
+    cvd, setCvd, quiet, setQuiet,
   } = useApp()
   const tr = useTr()
   const themes = [
@@ -49,6 +50,7 @@ export default function Settings({ onBack }) {
                 <button key={a.id} role="radio" aria-checked={accent === a.id} aria-label={tr(a.name)} title={tr(a.name)}
                   className={'swatch' + (accent === a.id ? ' on' : '')} style={{ '--sw': a.color }} onClick={() => setAccent(a.id)}>
                   {accent === a.id && <Icon name="check" size={22} />}
+                  {cvd !== 'off' && <small className="swatch-name">{tr(a.name)}</small>}
                 </button>
               ))}
             </div>
@@ -82,10 +84,23 @@ export default function Settings({ onBack }) {
           </Setting>
         </div>
 
-        <h2>{tr('Движение', 'Қозғалыс', 'Motion')}</h2>
+        <h2>{tr('Доступность', 'Қолжетімділік', 'Accessibility')}</h2>
         <div className="card settings">
-          <Toggle icon="turtle" value={calm} set={setCalm} label={tr('Меньше движения', 'Қозғалыс аз', 'Less motion')}
-            hint={tr('Без анимаций и плавной прокрутки', 'Анимациясыз және баяу айналдырусыз', 'No animations or smooth scrolling')} />
+          <Setting icon="eye" label={tr('Цвета для дальтонизма', 'Дальтонизмге арналған түстер', 'Colours for colour blindness')}>
+            <Seg className="seg-col" value={cvd} set={setCvd} options={[
+              ['off', tr('Нет', 'Жоқ', 'Off')],
+              ['rg', tr('Красный и зелёный', 'Қызыл мен жасыл', 'Red and green')],
+              ['by', tr('Синий и жёлтый', 'Көк пен сары', 'Blue and yellow')],
+            ]} />
+            <small className="muted">{cvd === 'off'
+              ? tr('Выбери цвета, которые тебе трудно различать', 'Ажырату қиын түстерді таңда', 'Pick the colours that are hard for you to tell apart')
+              : tr('Цвета заменены на те, что легче различать. Везде есть значки и подписи.', 'Түстер оңай ажыратылатын түстерге ауыстырылды. Барлық жерде белгі мен жазу бар.', 'Colours are swapped for ones that are easier to tell apart. Icons and labels are everywhere.')}</small>
+          </Setting>
+          <Toggle icon="sprout" value={quiet} set={setQuiet} label={tr('Спокойный режим', 'Тыныш режим', 'Calm mode')}
+            hint={tr('Мягкие цвета, без анимаций и внезапных звуков, шаги по порядку, всё крупнее', 'Жұмсақ түстер, анимация мен кенет дыбыссыз, қадамдар ретімен, бәрі ірірек', 'Soft colours, no animations or sudden sounds, steps in order, everything bigger')} />
+          <Toggle icon="turtle" value={calm} set={setCalm} disabled={quiet} label={tr('Меньше движения', 'Қозғалыс аз', 'Less motion')}
+            hint={quiet ? tr('Включено в спокойном режиме', 'Тыныш режимде қосулы', 'On in calm mode')
+              : tr('Без анимаций и плавной прокрутки', 'Анимациясыз және баяу айналдырусыз', 'No animations or smooth scrolling')} />
         </div>
 
         <button className="btn block" onClick={resetSettings}><Icon name="flip" size={22} /> {tr('Вернуть как было', 'Бастапқы қалпына келтіру', 'Reset to default')}</button>
@@ -98,9 +113,9 @@ function Setting({ icon, label, children }) {
   return <div className="setting"><span className="setting-label"><Icon name={icon} size={24} /> {label}</span>{children}</div>
 }
 
-function Toggle({ icon, label, hint, value, set }) {
+function Toggle({ icon, label, hint, value, set, disabled }) {
   return (
-    <button className="setting toggle-row" role="switch" aria-checked={value} onClick={() => set(!value)}>
+    <button className="setting toggle-row" role="switch" aria-checked={value} disabled={disabled} onClick={() => set(!value)}>
       <Icon name={icon} size={24} />
       <span className="toggle-text"><b>{label}</b>{hint && <small className="muted">{hint}</small>}</span>
       <span className={'switch' + (value ? ' on' : '')} aria-hidden="true"><i /></span>
@@ -108,9 +123,9 @@ function Toggle({ icon, label, hint, value, set }) {
   )
 }
 
-function Seg({ value, set, options, disabled }) {
+function Seg({ value, set, options, disabled, className = '' }) {
   return (
-    <div className="seg">
+    <div className={'seg ' + className}>
       {options.map(([v, l]) => <button key={String(v)} className={value === v ? 'on' : ''} aria-pressed={value === v} disabled={disabled} onClick={() => set(v)}>{l}</button>)}
     </div>
   )

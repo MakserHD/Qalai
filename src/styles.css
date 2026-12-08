@@ -506,3 +506,67 @@ html.lenis, html.lenis body { height: auto; }
 .row.static > .ic:first-child + span { flex: 1; min-width: 0; }
 .consent-lead { margin: 4px 0 10px; font-weight: 700; }
 .consent-safe { margin-top: 12px; background: var(--tint); box-shadow: none; }
+
+/* ===== Доступность ===== */
+/* наблюдения у взрослого: уровень показан значком, а не только цветом */
+.obs-ic { vertical-align: -5px; margin-right: 2px; }
+.obs-ic.warn { color: var(--warn); } .obs-ic.good { color: var(--good); } .obs-ic.info { color: var(--icon); }
+:root[data-theme="dark"] .obs-ic.warn { color: #ffc46b; }
+.toggle-row:disabled { opacity: .6; }
+
+/* шаги по порядку (спокойный режим) */
+.step-bar { margin: 2px 0 16px; gap: 4px; }
+.step-bar li { border-top: 0; padding-top: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; line-height: 1.2; }
+.step-n { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--line); color: var(--muted); font-weight: 800; font-size: 1rem; border: 3px solid transparent; }
+.step-bar li.on .step-n { background: var(--primary); color: var(--primary-ink); }
+.step-bar li.on .step-n .ic { color: var(--primary-ink); }
+.step-bar li.now { color: var(--ink); }
+.step-bar li.now .step-n { background: var(--card); color: var(--primary); border-color: var(--primary); }
+
+/* подписи цветов (режим для дальтонизма) */
+.swatches:has(.swatch-name) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); justify-items: center; row-gap: 36px; padding-bottom: 26px; }
+.swatch { position: relative; }
+.swatch-name { position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); width: 76px; text-align: center; line-height: 1.15; font-size: .72rem; font-weight: 700; color: var(--muted); }
+.color-name { font-weight: 800; padding: 6px 12px; border-radius: 12px; background: var(--tint); }
+
+/* Цвета для дальтонизма: красный и зелёный (протанопия, дейтеранопия) — ось синий–жёлтый и разная яркость */
+:root[data-cvd="rg"] {
+  --good: #1d63c4;
+  --emo-joy: #ffd84d; --emo-calm: #cfe5ff; --emo-tired: #d9d9df; --emo-sad: #6a99e3; --emo-fear: #b2a6ee; --emo-angry: #f0913a;
+  --mood-low: #6a99e3; --mood-ok: #ffd84d;
+}
+:root[data-cvd="rg"][data-theme="dark"] { --good: #7ab3ff; }
+:root[data-cvd="rg"] .tag { background: #e3eeff; }
+:root[data-cvd="rg"] .mark.m5 { background: #dbe9ff; color: #0b4fa8; }
+:root[data-cvd="rg"] .mark.m4 { background: #eef0f6; color: #3b4466; }
+:root[data-cvd="rg"] .mark.m3 { background: #fff1c2; color: #6b5200; }
+:root[data-cvd="rg"] .mark.m2 { background: #ffd9b8; color: #8a3d00; }
+:root[data-cvd="rg"] .ic [fill="#bdf0d4"] { fill: #cfe5ff; }
+:root[data-cvd="rg"] .ic [fill="#ffb9ae"] { fill: #ffc07a; }
+:root[data-cvd="rg"] .ic [fill="#d9f0c4"] { fill: #e3ddc9; }
+:root[data-cvd="rg"] .ic [fill="#cfe3ff"] { fill: #a9c6f5; }
+
+/* Цвета для дальтонизма: синий и жёлтый (тританопия) — ось красный–бирюзовый и разная яркость */
+:root[data-cvd="by"] {
+  --emo-joy: #ffd76a; --emo-calm: #a6e6dc; --emo-tired: #d8d8d8; --emo-sad: #5fb6c9; --emo-fear: #eba0c0; --emo-angry: #f07a72;
+  --mood-low: #5fb6c9; --mood-ok: #ffd76a;
+}
+:root[data-cvd="by"] .mark.m4 { background: #eeeeee; color: #3b3b3b; }
+:root[data-cvd="by"] .mark.m3 { background: #ffe9c2; color: #6b4300; }
+:root[data-cvd="by"] .ic [fill="#cfe3ff"] { fill: #d6d6de; }
+:root[data-cvd="by"] .ic [fill="#ded9ff"] { fill: #e4e4e4; }
+:root[data-cvd="by"] .ic [fill="#ecdcff"] { fill: #f7c8dc; }
+
+/* Спокойный режим: мягкие цвета, ничего не движется, крупнее и просторнее */
+:root.quiet { filter: saturate(.6); }
+:root.quiet .app.child .row { min-height: 84px; }
+:root.quiet .app.child .big { min-height: 156px; }
+:root.quiet .app.child .btn { min-height: 66px; font-size: 1.08rem; }
+:root.quiet .app.child .emo-grid { gap: 18px; }
+:root.quiet .app.child .emo-grid .emo { min-height: 164px; }
+:root.quiet .app.child .grid2 { gap: 18px; }
+:root.quiet .app.child .chip { min-height: 54px; }
+:root.quiet .banner * { animation: none !important; }
+.seg.seg-col { flex-direction: column; align-items: stretch; }
+.seg.seg-col button { width: 100%; justify-content: center; }
+.seg.seg-col { display: flex; width: 100%; }

@@ -26,13 +26,20 @@ export default function App() {
   const [accent, setAccent] = useState(() => localStorage.getItem('tg_accent') || 'blue')
   const [contrast, setContrast] = useState(() => localStorage.getItem('tg_contrast') === '1')
   const [sound, setSound] = useState(() => localStorage.getItem('tg_sound') !== '0')
+  // доступность: цвета для дальтонизма (off | rg красный–зелёный | by синий–жёлтый) и спокойный режим
+  const [cvd, setCvd] = useState(() => localStorage.getItem('tg_cvd') || 'off')
+  const [quiet, setQuiet] = useState(() => localStorage.getItem('tg_quiet') === '1')
+  const still = calm || quiet   // спокойный режим всегда выключает анимации
   const sysDark = useSystemDark()
   const shade = theme === 'system' ? (sysDark ? 'dark' : 'light') : theme
 
   useEffect(() => { try { localStorage.setItem('tg_role', role) } catch { /* */ } }, [role])
   useEffect(() => { userId ? sessionStorage.setItem('tg_user', userId) : sessionStorage.removeItem('tg_user') }, [userId])
   useEffect(() => { try { localStorage.setItem('tg_lang', lang) } catch { /* */ } document.documentElement.lang = lang }, [lang])
-  useEffect(() => { try { localStorage.setItem('tg_calm', calm ? '1' : '0') } catch { /* */ } document.documentElement.classList.toggle('calm', calm) }, [calm])
+  useEffect(() => { try { localStorage.setItem('tg_calm', calm ? '1' : '0') } catch { /* */ } }, [calm])
+  useEffect(() => { document.documentElement.classList.toggle('calm', still) }, [still])
+  useEffect(() => { try { localStorage.setItem('tg_quiet', quiet ? '1' : '0') } catch { /* */ } document.documentElement.classList.toggle('quiet', quiet) }, [quiet])
+  useEffect(() => { try { localStorage.setItem('tg_cvd', cvd) } catch { /* */ } document.documentElement.dataset.cvd = cvd }, [cvd])
   useEffect(() => { try { localStorage.setItem('tg_rate', String(rate)) } catch { /* */ } }, [rate])
   useEffect(() => { try { localStorage.setItem('tg_size', size) } catch { /* */ } document.documentElement.dataset.size = size }, [size])
   useEffect(() => { try { localStorage.setItem('tg_theme', theme) } catch { /* */ } }, [theme])
@@ -52,9 +59,9 @@ export default function App() {
   if (location.hash === '#icons') return <div className="icon-sheet">{ICON_NAMES.map(n => <div key={n}><Icon name={n} size={56} /><small>{n}</small></div>)}</div>
   const me = userId ? userById(db, userId) : null
   const ctx = {
-    db, me, lang, setLang, calm, setCalm, rate, setRate, size, setSize, theme, setTheme,
-    accent, setAccent, contrast, setContrast, sound, setSound,
-    resetSettings: () => { setRate(1); setSize('m'); setTheme('light'); setAccent('blue'); setContrast(false); setSound(true); setCalm(false) },
+    db, me, lang, setLang, calm: still, calmOwn: calm, setCalm, rate, setRate, size, setSize, theme, setTheme,
+    accent, setAccent, contrast, setContrast, sound, setSound, cvd, setCvd, quiet, setQuiet,
+    resetSettings: () => { setRate(1); setSize('m'); setTheme('light'); setAccent('blue'); setContrast(false); setSound(true); setCalm(false); setCvd('off'); setQuiet(false) },
     logout: () => setUserId(null),
     show: card => setShown(card),
     say: text => sound && speak(text, lang, rate),

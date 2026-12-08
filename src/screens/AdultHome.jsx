@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useApp, useTr, TopBar, TabBar, timeAgo, weekdayShort } from '../lib/ui'
+import { useApp, useTr, TopBar, TabBar, timeAgo, weekdayShort, emoBg } from '../lib/ui'
 import { ROLE_LABEL, HELP_REASONS, EMOTIONS, REASONS, GENRES, BOOKS } from '../lib/content'
 import { setEventStatus, userById } from '../lib/store'
 import { buildInsights } from '../lib/insights'
@@ -11,8 +11,11 @@ import Settings from './Settings'
 import { Appear } from '../components/motion'
 import Icon, { Avatar } from '../components/Icon'
 
+// уровень наблюдения: не только цветом, но и значком
+const OBS_ICON = { warn: 'warn', good: 'check', info: 'info' }
+
 export default function AdultHome() {
-  const { me, db, lang, setLang, logout, sound } = useApp()
+  const { me, db, lang, setLang, logout, sound, quiet } = useApp()
   const tr = useTr()
   const [settings, setSettings] = useState(false)
   const incoming = db.events.filter(e => e.to === me.id && e.status === 'new')
@@ -29,10 +32,10 @@ export default function AdultHome() {
   const [diaryKid, setDiaryKid] = useState(null)
   const openKid = id => { setDiaryKid(id); setTab('diary'); window.scrollTo(0, 0) }
 
-  // мягкое оповещение: звук + вибрация при новом сигнале
+  // мягкое оповещение: звук + вибрация при новом сигнале (в спокойном режиме — без звука и вибрации, только счётчик)
   useEffect(() => {
     document.title = (incoming.length ? `(${incoming.length}) ` : '') + 'Qalai'
-    if (incoming.some(e => e.type === 'help')) { navigator.vibrate?.(200); if (sound) beep() }
+    if (!quiet && incoming.some(e => e.type === 'help')) { navigator.vibrate?.(200); if (sound) beep() }
   }, [incoming.length])
 
   if (settings) return <Settings onBack={() => setSettings(false)} />
@@ -132,7 +135,7 @@ function ClassToday({ kids, openKid }) {
         <button key={k.id} className={'kid-tile' + (helpToday ? ' kid-alert' : warn ? ' kid-warn' : '')} onClick={() => openKid(k.id)}>
           <Avatar user={k} size={40} />
           <b>{k.name}</b>
-          {mood ? <span className="kid-mood" style={{ background: mood.e.color }}><Icon name={mood.e.emoji} size={24} /> {tr(mood.e)}</span>
+          {mood ? <span className="kid-mood" style={{ background: emoBg(mood.e) }}><Icon name={mood.e.emoji} size={24} /> {tr(mood.e)}</span>
             : <small className="muted">{tr('нет отметки', 'белгі жоқ', 'no check-in')}</small>}
           {helpToday && <small className="kid-flag"><Icon name="bell" size={18} /> {tr('звал(а) взрослого', 'ересекті шақырды', 'called an adult')}</small>}
           {!helpToday && warn && <small className="kid-flag warn"><Icon name="warn" size={18} /> {tr('нужно внимание', 'назар керек', 'needs attention')}</small>}
@@ -158,13 +161,13 @@ function ChildToday({ child, openKid }) {
   return <div className="card child-today">
     <h2 className="title-av"><Avatar user={child} size={34} /> {tr(`${child.name}: как дела`, `${child.name}: жағдайы қалай`, `How’s ${child.name}`)}</h2>
     <div className="today-mood">
-      {mood ? <><span className="week-face" style={{ background: mood.e.color }}><Icon name={mood.e.emoji} size={36} /></span>
+      {mood ? <><span className="week-face" style={{ background: emoBg(mood.e) }}><Icon name={mood.e.emoji} size={36} /></span>
         <span><b>{tr('Сегодня', 'Бүгін', 'Today')}: {tr(mood.e).toLowerCase()}</b><br /><small className="muted">{timeAgo(mood.ts, lang)}</small></span></>
         : <span className="muted">{tr('Сегодня ещё не отмечал(а) настроение', 'Бүгін көңіл-күйін әлі белгілемеді', 'No mood check-in yet today')}</span>}
     </div>
     <div className="week-row">
       {ins.byDay.map((d, i) => { const e = d.top && EMOTIONS.find(x => x.id === d.top); return <div key={i} className="week-day">
-        {e ? <span className="week-face small" style={{ background: e.color }}><Icon name={e.emoji} size={22} /></span> : <span className="week-face small empty" />}
+        {e ? <span className="week-face small" style={{ background: emoBg(e) }}><Icon name={e.emoji} size={22} /></span> : <span className="week-face small empty" />}
         <small>{weekdayShort(d.ts, lang)}</small></div> })}
     </div>
     <div className="list">
@@ -282,7 +285,7 @@ function Diary({ cid: picked, setCid }) {
           const h = d.avg === null ? 4 : 20 + (d.avg + 2) * 18
           return <div key={i} className="mood-col">
             {e ? <Icon name={e.emoji} size={26} /> : <span>·</span>}
-            <div className="mood-bar" style={{ height: h, background: d.avg === null ? '#e5e7eb' : d.avg < 0 ? '#9cc4f5' : '#9ee6c1' }} />
+            <div className="mood-bar" style={{ height: h, background: d.avg === null ? 'var(--mood-none, #e5e7eb)' : d.avg < 0 ? 'var(--mood-low, #9cc4f5)' : 'var(--mood-ok, #9ee6c1)' }} />
             <small>{weekdayShort(d.ts, lang)}</small>
           </div>
         })}
@@ -290,12 +293,12 @@ function Diary({ cid: picked, setCid }) {
     </div>
     <div className="card">
       <h2>{tr('Наблюдения', 'Байқаулар', 'Observations')}</h2>
-      {ins.notes.map((n, i) => <p key={i} className={'obs obs-' + n.level}><i className={'obs-dot ' + n.level} /> {noteText(n)}</p>)}
+      {ins.notes.map((n, i) => <p key={i} className={'obs obs-' + n.level}><Icon name={OBS_ICON[n.level] || 'info'} size={22} className={'obs-ic ' + n.level} /> {noteText(n)}</p>)}
       <p className="muted small"><Icon name="info" size={22} /> {tr('Это не диагноз и не заключение специалиста, а подсказка, о чём можно поговорить с ребёнком.', 'Бұл диагноз емес, тек баламен не туралы сөйлесуге болатынын көрсететін кеңес.', 'This is not a diagnosis or a specialist’s conclusion, just a hint about what to talk about with the child.')}</p>
     </div>
     <div className="card">
       <h2>{tr('Эмоции', 'Эмоциялар', 'Emotions')}</h2>
-      {EMOTIONS.map(e => <div key={e.id} className="hbar"><span><Icon name={e.emoji} size={22} /> {tr(e)}</span><div><i style={{ width: `${((ins.counts[e.id] || 0) / max) * 100}%`, background: e.color }} /></div><b>{ins.counts[e.id] || 0}</b></div>)}
+      {EMOTIONS.map(e => <div key={e.id} className="hbar"><span><Icon name={e.emoji} size={22} /> {tr(e)}</span><div><i style={{ width: `${((ins.counts[e.id] || 0) / max) * 100}%`, background: emoBg(e) }} /></div><b>{ins.counts[e.id] || 0}</b></div>)}
     </div>
     {Object.keys(ins.phrases).length > 0 && <div className="card">
       <h2>{tr('Что ребёнку трудно сказать вслух', 'Баланың дауыстап айтуы қиын сөздер', 'What the child finds hard to say aloud')}</h2>

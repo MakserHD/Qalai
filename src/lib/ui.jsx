@@ -107,3 +107,20 @@ const WEEKDAYS = {
   en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
 }
 export const weekdayShort = (date, lang) => (WEEKDAYS[lang] || WEEKDAYS.ru)[new Date(date).getDay()]
+
+// Цвет эмоции: через CSS-переменную, чтобы режим для дальтонизма мог заменить палитру
+export const emoBg = e => `var(--emo-${e.id}, ${e.color})`
+
+// Шаги по порядку: в спокойном режиме ребёнок видит, где он и что будет дальше
+export function StepBar({ steps, n }) {
+  const { quiet } = useApp()
+  const tr = useTr()
+  if (!quiet) return null
+  return (
+    <ol className="steps step-bar" aria-label={tr(`Шаг ${n} из ${steps.length}`, `${steps.length} қадамның ${n}-қадамы`, `Step ${n} of ${steps.length}`)}>
+      {steps.map((x, i) => <li key={i} className={(i + 1 <= n ? 'on' : '') + (i + 1 === n ? ' now' : '')} aria-current={i + 1 === n ? 'step' : undefined}>
+        <span className="step-n">{i + 1 < n ? <Icon name="check" size={18} /> : i + 1}</span>{x}
+      </li>)}
+    </ol>
+  )
+}

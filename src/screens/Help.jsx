@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useApp, useTr, TopBar } from '../lib/ui'
+import { useApp, useTr, TopBar, StepBar } from '../lib/ui'
 import { HELP_REASONS } from '../lib/content'
 import { addEvent, trustedAdults, userById } from '../lib/store'
 import { Breath } from './Emotions'
@@ -37,6 +37,7 @@ export default function Help({ onBack }) {
     <main>
       <TopBar title={tr('Позвать взрослого', 'Ересекті шақыру', 'Call an adult')} onBack={onBack} />
       <div className="pad">
+        <StepBar n={reason ? 2 : 1} steps={[tr('Что случилось', 'Не болды', 'What happened'), tr('Кому', 'Кімге', 'To whom'), tr('Отправить', 'Жіберу', 'Send')]} />
         <h2>{tr('Что случилось?', 'Не болды?', 'What happened?')}</h2>
         <div className="grid2">
           {HELP_REASONS.map(r => <button key={r.id} className={'big small' + (reason === r.id ? ' active' : '')} onClick={() => setReason(reason === r.id ? null : r.id)}><span className="big-emoji"><Icon name={r.emoji} size={40} /></span><span className="big-label">{tr(r)}</span></button>)}

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useApp, useTr, TopBar, weekdayShort } from '../lib/ui'
+import { useApp, useTr, TopBar, weekdayShort, emoBg, StepBar } from '../lib/ui'
 import { EMOTIONS, REASONS, INTENSITY } from '../lib/content'
 import { addEvent } from '../lib/store'
 import { Appear, BreathCircle, usePop } from '../components/motion'
@@ -41,9 +41,12 @@ export default function Emotions({ onBack, go, top }) {
       <TopBar title={tr('Как ты сейчас?', 'Қазір қалайсың?', 'How are you now?')} onBack={onBack} />
       {top}
       <div className="pad">
+        <StepBar n={!e ? 1 : hard && reason ? 3 : 2} steps={hard
+          ? [tr('Чувство', 'Сезім', 'Feeling'), tr('Сила', 'Күші', 'How strong'), tr('Почему', 'Неге', 'Why'), tr('Сохранить', 'Сақтау', 'Save')]
+          : [tr('Чувство', 'Сезім', 'Feeling'), tr('Сила', 'Күші', 'How strong'), tr('Сохранить', 'Сақтау', 'Save')]} />
         <Appear className="emo-grid">
           {EMOTIONS.map(x => (
-            <button key={x.id} className={'emo' + (emo === x.id ? ' active' : '')} style={{ background: x.color }} onClick={() => setEmo(x.id)} aria-pressed={emo === x.id}>
+            <button key={x.id} className={'emo' + (emo === x.id ? ' active' : '')} style={{ background: emoBg(x) }} onClick={() => setEmo(x.id)} aria-pressed={emo === x.id}>
               <span className="emo-face"><Icon name={x.emoji} size={78} /></span><span className="emo-name">{tr(x)}</span>
             </button>
           ))}
@@ -81,7 +84,7 @@ function MyWeek() {
     <h2>{tr('Мои отметки за неделю', 'Аптадағы белгілерім', 'My week')}</h2>
     <div className="week-row">
       {days.map(({ d, e }, i) => <div key={i} className="week-day">
-        {e ? <span className="week-face" style={{ background: e.color }}><Icon name={e.emoji} size={30} /></span> : <span className="week-face empty" />}
+        {e ? <span className="week-face" style={{ background: emoBg(e) }}><Icon name={e.emoji} size={30} /></span> : <span className="week-face empty" />}
         <small>{weekdayShort(d, lang)}</small>
       </div>)}
     </div>
