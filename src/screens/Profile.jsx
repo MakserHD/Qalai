@@ -67,15 +67,33 @@ function noteText(n, db, tr) {
     : tr('Этой книги сейчас нет', 'Бұл кітап қазір жоқ', 'This book isn’t available now')
 }
 
-// Изменить профиль: аватар (животные или свой рисунок) и анимированный баннер
+// Изменить профиль: аватар (животные, своё фото или свой рисунок) и анимированный баннер
 function ProfileEdit({ onBack }) {
   const { me } = useApp()
   const tr = useTr()
   const [drawing, setDrawing] = useState(false)
+  const [photo, setPhoto] = useState(null)   // object URL выбранной картинки
+  const [bad, setBad] = useState(false)
+  const file = useRef(null)
   const banner = me.banner || 'sky'
-  if (drawing) return <DrawAvatar onBack={() => setDrawing(false)} onSave={img => { setProfile(me.id, { avatarImg: img }); setDrawing(false) }} />
+  const isPhoto = !!me.avatarImg && me.avatarKind === 'photo'
+  const isDrawn = !!me.avatarImg && me.avatarKind !== 'photo'
+  const pickPhoto = () => { setBad(false); file.current.value = ''; file.current.click() }
+  const onFile = e => {
+    const f = e.target.files?.[0]
+    if (!f) return
+    if (!f.type.startsWith('image/')) { setBad(true); return }
+    setBad(false); setPhoto(URL.createObjectURL(f))
+  }
+  const closePhoto = () => { URL.revokeObjectURL(photo); setPhoto(null) }
+  const input = <input ref={file} type="file" accept="image/*" hidden onChange={onFile} />
+  if (drawing) return <DrawAvatar onBack={() => setDrawing(false)} onSave={img => { setProfile(me.id, { avatarImg: img, avatarKind: 'draw' }); setDrawing(false) }} />
+  if (photo) return <>{input}<CropAvatar src={photo} onBack={closePhoto} onOther={pickPhoto}
+    onBad={() => { closePhoto(); setBad(true) }}
+    onSave={img => { setProfile(me.id, { avatarImg: img, avatarKind: 'photo' }); closePhoto() }} /></>
   return (
     <main>
+      {input}
       <TopBar title={tr('Мой профиль', 'Менің профилім', 'My profile')} onBack={onBack} />
       <div className="pad">
         <div className="profile-top">
@@ -87,13 +105,20 @@ function ProfileEdit({ onBack }) {
           {AVATARS.map(a => {
             const on = !me.avatarImg && me.avatar === a
             return <button key={a} role="radio" aria-checked={on} aria-label={a} className={'avatar-opt' + (on ? ' on' : '')}
-              onClick={() => setProfile(me.id, { avatar: a, avatarImg: null })}><Avatar user={{ avatar: a, name: a }} size={72} /></button>
+              onClick={() => setProfile(me.id, { avatar: a, avatarImg: null, avatarKind: null })}><Avatar user={{ avatar: a, name: a }} size={72} /></button>
           })}
-          <button className={'avatar-opt draw' + (me.avatarImg ? ' on' : '')} onClick={() => setDrawing(true)}>
-            {me.avatarImg ? <Avatar user={me} size={56} /> : <Icon name="pencil" size={40} />}
+        </div>
+        <div className="avatar-own">
+          <button className={'avatar-opt own' + (isPhoto ? ' on' : '')} onClick={pickPhoto} aria-pressed={isPhoto}>
+            {isPhoto ? <Avatar user={me} size={56} /> : <Icon name="camera" size={44} />}
+            {tr('Своё фото', 'Өз суретің', 'My photo')}
+          </button>
+          <button className={'avatar-opt own' + (isDrawn ? ' on' : '')} onClick={() => setDrawing(true)} aria-pressed={isDrawn}>
+            {isDrawn ? <Avatar user={me} size={56} /> : <Icon name="pencil" size={44} />}
             {tr('Нарисовать', 'Салу', 'Draw')}
           </button>
         </div>
+        {bad && <p className="note note-info" role="alert">{tr('Эту картинку не получилось открыть. Попробуй другую.', 'Бұл суретті ашу мүмкін болмады. Басқасын таңда.', 'Couldn’t open this picture. Try another one.')}</p>}
         <h2>{tr('Баннер', 'Баннер', 'Banner')}</h2>
         <div className="banner-grid" role="radiogroup" aria-label={tr('Баннер', 'Баннер', 'Banner')}>
           {BANNERS.map(b => (
@@ -103,6 +128,106 @@ function ProfileEdit({ onBack }) {
           ))}
         </div>
         <button className="btn primary block" onClick={onBack}><Icon name="check" size={22} /> {tr('Готово', 'Дайын', 'Done')}</button>
+      </div>
+    </main>
+  )
+}
+
+// Своё фото: подвинуть и приблизить картинку в круге. Сохраняется маленькая копия 200×200 только на устройстве
+function CropAvatar({ src, onBack, onOther, onSave, onBad }) {
+  const tr = useTr()
+  const canvas = useRef(null)
+  const img = useRef(null)
+  const view = useRef({ zoom: 1, x: 0, y: 0 })
+  const pointers = useRef(new Map())
+  const pinch = useRef(null)
+  const [ready, setReady] = useState(false)
+  const [zoom, setZoomState] = useState(1)
+  const SIZE = 480
+
+  const base = () => { const i = img.current; return Math.max(SIZE / i.naturalWidth, SIZE / i.naturalHeight) }
+  const clamp = v => {
+    const i = img.current, s = base() * v.zoom
+    const mx = Math.max(0, (i.naturalWidth * s - SIZE) / 2), my = Math.max(0, (i.naturalHeight * s - SIZE) / 2)
+    return { zoom: v.zoom, x: Math.min(mx, Math.max(-mx, v.x)), y: Math.min(my, Math.max(-my, v.y)) }
+  }
+  const paint = (ctx = canvas.current.getContext('2d'), size = SIZE) => {
+    const i = img.current, v = view.current, k = size / SIZE, s = base() * v.zoom * k
+    const w = i.naturalWidth * s, h = i.naturalHeight * s
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, size, size)
+    ctx.imageSmoothingQuality = 'high'
+    ctx.drawImage(i, (size - w) / 2 + v.x * k, (size - h) / 2 + v.y * k, w, h)
+  }
+  const set = v => { view.current = clamp(v); setZoomState(view.current.zoom); paint() }
+
+  useEffect(() => {
+    const i = new Image()
+    i.onload = () => { img.current = i; view.current = { zoom: 1, x: 0, y: 0 }; setZoomState(1); setReady(true); paint() }
+    i.onerror = onBad
+    i.src = src
+  }, [src])
+
+  // колёсико мыши: свой обработчик, чтобы страница не прокручивалась
+  useEffect(() => {
+    const c = canvas.current
+    const wheel = e => { if (!img.current) return; e.preventDefault(); set({ ...view.current, zoom: Math.min(4, Math.max(1, view.current.zoom - e.deltaY / 500)) }) }
+    c.addEventListener('wheel', wheel, { passive: false })
+    return () => c.removeEventListener('wheel', wheel)
+  }, [])
+
+  const pos = e => { const r = canvas.current.getBoundingClientRect(); return [(e.clientX - r.left) * SIZE / r.width, (e.clientY - r.top) * SIZE / r.height] }
+  const down = e => {
+    canvas.current.setPointerCapture(e.pointerId)
+    pointers.current.set(e.pointerId, pos(e))
+    if (pointers.current.size === 2) { const [a, b] = [...pointers.current.values()]; pinch.current = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), zoom: view.current.zoom } }
+  }
+  const move = e => {
+    const prev = pointers.current.get(e.pointerId)
+    if (!prev || !ready) return
+    const p = pos(e)
+    pointers.current.set(e.pointerId, p)
+    if (pointers.current.size === 2 && pinch.current) {
+      const [a, b] = [...pointers.current.values()]
+      const d = Math.hypot(a[0] - b[0], a[1] - b[1])
+      set({ ...view.current, zoom: Math.min(4, Math.max(1, pinch.current.zoom * d / pinch.current.d)) })
+    } else if (pointers.current.size === 1) {
+      set({ ...view.current, x: view.current.x + p[0] - prev[0], y: view.current.y + p[1] - prev[1] })
+    }
+  }
+  const up = e => { pointers.current.delete(e.pointerId); if (pointers.current.size < 2) pinch.current = null }
+  const zoomTo = z => set({ ...view.current, zoom: Math.min(4, Math.max(1, z)) })
+  const nudge = (dx, dy) => set({ ...view.current, x: view.current.x + dx, y: view.current.y + dy })
+  const keys = e => {
+    const step = 24, map = { ArrowLeft: [step, 0], ArrowRight: [-step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] }
+    if (map[e.key]) { e.preventDefault(); nudge(...map[e.key]) }
+    if (e.key === '+' || e.key === '=') zoomTo(view.current.zoom + 0.2)
+    if (e.key === '-') zoomTo(view.current.zoom - 0.2)
+  }
+  const save = () => {
+    const t = document.createElement('canvas'); t.width = t.height = 200
+    paint(t.getContext('2d'), 200)
+    onSave(t.toDataURL('image/jpeg', 0.86))
+  }
+  return (
+    <main>
+      <TopBar title={tr('Своё фото', 'Өз суретің', 'My photo')} onBack={onBack} />
+      <div className="pad draw-av crop-av">
+        <canvas ref={canvas} width={SIZE} height={SIZE} tabIndex={0} onKeyDown={keys}
+          aria-label={tr('Фото в круге. Двигай пальцем или стрелками', 'Шеңбердегі сурет. Саусақпен немесе тілшелермен жылжыт', 'Photo in the circle. Drag it, or use the arrow keys')}
+          onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
+          />
+        <p className="muted crop-hint">{tr('Подвинь фото пальцем', 'Суретті саусақпен жылжыт', 'Drag the photo with your finger')}</p>
+        <div className="zoom-row">
+          <button className="zoom-btn" onClick={() => zoomTo(zoom - 0.25)} disabled={!ready || zoom <= 1} aria-label={tr('Отдалить', 'Алыстату', 'Zoom out')}>−</button>
+          <input type="range" min="1" max="4" step="0.01" value={zoom} disabled={!ready}
+            aria-label={tr('Масштаб', 'Масштаб', 'Zoom')} onChange={e => zoomTo(+e.target.value)} />
+          <button className="zoom-btn" onClick={() => zoomTo(zoom + 0.25)} disabled={!ready || zoom >= 4} aria-label={tr('Приблизить', 'Жақындату', 'Zoom in')}>+</button>
+        </div>
+        <p className="muted crop-hint">{tr('Фото остаётся только на этом устройстве.', 'Сурет тек осы құрылғыда қалады.', 'The photo stays on this device only.')}</p>
+        <div className="actions" style={{ width: '100%' }}>
+          <button className="btn" onClick={onOther}><Icon name="camera" size={22} /> {tr('Другое фото', 'Басқа сурет', 'Another photo')}</button>
+          <button className="btn primary" disabled={!ready} onClick={save}><Icon name="check" size={22} /> {tr('Сохранить', 'Сақтау', 'Save')}</button>
+        </div>
       </div>
     </main>
   )

@@ -489,3 +489,15 @@ html.lenis, html.lenis body { height: auto; }
 .draw-av .color { width: 44px; height: 44px; border-radius: 50%; box-shadow: 0 0 0 3px var(--card), 0 0 0 5px var(--line); }
 .draw-av .color.on { box-shadow: 0 0 0 3px var(--card), 0 0 0 6px var(--primary); }
 .draw-av .color.bg { width: 36px; height: 36px; }
+
+/* своё фото и рисунок под животными */
+.avatar-own { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-top: 12px; }
+.avatar-opt.own { color: var(--text); font-weight: 700; gap: 6px; font-size: .95rem; min-height: 112px; }
+.crop-av canvas { cursor: grab; }
+.crop-av canvas:active { cursor: grabbing; }
+.crop-av canvas:focus-visible { outline: none; box-shadow: 0 0 0 4px var(--primary); }
+.crop-hint { margin: 0; text-align: center; }
+.zoom-row { display: flex; align-items: center; gap: 8px; width: 100%; max-width: 360px; }
+.zoom-row input[type=range] { flex: 1; accent-color: var(--primary); height: 32px; }
+.zoom-btn { width: 48px; height: 48px; flex: none; border-radius: 50%; background: var(--card); box-shadow: var(--shadow); color: var(--primary); font-size: 1.7rem; font-weight: 800; line-height: 1; display: grid; place-items: center; }
+.zoom-btn:disabled { opacity: .4; }
