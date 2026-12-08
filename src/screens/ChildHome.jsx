@@ -10,13 +10,15 @@ import Stories from './Stories'
 import Help from './Help'
 import Social from './Social'
 import Settings from './Settings'
+import Quests from './Quests'
+import { newQuests } from '../lib/quests'
 import Icon from '../components/Icon'
 
 // Вкладки внизу (как в Instagram). Первым открывается «Лист» — суть Qalai.
 // «Переписки» — вкладка (раньше там было «Сказать»); фразы живут внутри «Чувств».
 // «Позвать взрослого» — маленькая иконка в шапке каждой вкладки.
 const TAB_IDS = ['board', 'social', 'emotions', 'school', 'profile']
-const SCREENS = { board: Board, social: Social, emotions: Feel, school: School, profile: Profile, library: Library, stories: Stories, help: Help, settings: Settings }
+const SCREENS = { board: Board, social: Social, emotions: Feel, school: School, profile: Profile, library: Library, stories: Stories, help: Help, settings: Settings, quests: Quests }
 
 // Вкладка «Чувства»: сверху переключатель «Чувства / Сказать»
 const FeelModeCtx = createContext(null)
@@ -59,7 +61,7 @@ export default function ChildHome() {
     { id: 'social', icon: 'chat', label: tr('Переписки', 'Хаттар', 'Chats') },
     { id: 'emotions', icon: 'mood', label: tr('Чувства', 'Сезім', 'Feelings') },
     { id: 'school', icon: 'school', label: tr('Школа', 'Мектеп', 'School') },
-    { id: 'profile', icon: 'user', label: tr('Профиль', 'Профиль', 'Profile'), badge: notes.length },
+    { id: 'profile', icon: 'user', label: tr('Профиль', 'Профиль', 'Profile'), badge: notes.length + newQuests(db, me.id).length },
   ]
   return (
     <div className="with-tabs">

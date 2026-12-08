@@ -570,3 +570,50 @@ html.lenis, html.lenis body { height: auto; }
 .seg.seg-col { flex-direction: column; align-items: stretch; }
 .seg.seg-col button { width: 100%; justify-content: center; }
 .seg.seg-col { display: flex; width: 100%; }
+
+/* ===== Квесты ===== */
+.quest-stars { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 10px; background: var(--card); border-radius: 22px; padding: 14px 18px; box-shadow: var(--shadow); }
+.quest-stars b { font-size: 1.8rem; line-height: 1; }
+.quest-stars small { font-size: .85rem; }
+.quest-empty { display: flex; align-items: center; gap: 10px; }
+.quest-card { display: flex; flex-direction: column; gap: 12px; }
+.quest-head { display: flex; align-items: center; gap: 12px; }
+.quest-ic { width: 60px; height: 60px; flex: none; border-radius: 18px; background: var(--tint); display: grid; place-items: center; }
+.quest-title { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.quest-title b { font-size: 1.12rem; line-height: 1.25; }
+.quest-title small { display: flex; align-items: center; gap: 6px; }
+.quest-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+.quest-tag { display: inline-flex; align-items: center; gap: 6px; font-size: .85rem; font-weight: 700; padding: 4px 10px; border-radius: 10px; background: var(--tint); }
+.quest-steps { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.quest-step { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; padding: 10px 12px; border-radius: 16px; border: 2px solid var(--line); background: var(--card); min-height: 56px; font-weight: 600; }
+.quest-step.on { border-color: var(--primary); }
+.quest-step.on > span:last-child { text-decoration: line-through; text-decoration-thickness: 2px; color: var(--muted); }
+.quest-box { width: 34px; height: 34px; flex: none; border-radius: 10px; display: grid; place-items: center; font-weight: 800; background: var(--line); color: var(--muted); }
+.quest-step.on .quest-box { background: var(--primary); color: var(--primary-ink); }
+.quest-step.on .quest-box .ic { color: var(--primary-ink); }
+.quest-row > span:nth-child(2) { flex: 1; min-width: 0; }
+.quest-status { display: flex; flex-direction: column; align-items: center; gap: 2px; font-weight: 800; min-width: 48px; }
+.quest-status.done { color: var(--warn); }
+.quest-feel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+.quest-entry .ic:first-child { color: #e2a400; }
+.quest-new { font-size: .8rem; font-weight: 800; padding: 3px 10px; border-radius: 99px; background: var(--primary); color: var(--primary-ink); }
+.quests-card h2 { margin-bottom: 6px; }
+.quest-wait { flex-wrap: wrap; }
+.quest-wait > .qw-text { flex: 1; min-width: 0; }
+.quest-actions { display: flex; gap: 8px; width: 100%; }
+.quest-actions .btn { flex: 1; min-height: 46px; }
+.give-quest .chips { flex-wrap: wrap; }
+.quest-tpls .big { min-height: 118px; }
+.quest-preview ol { margin: 6px 0 0; padding-left: 22px; } .quest-preview li { margin: 4px 0; }
+.quest-own { display: flex; flex-direction: column; gap: 6px; }
+.field { display: flex; flex-direction: column; gap: 2px; font-weight: 700; }
+.quest-kids { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-direction: column; gap: 8px; }
+.quest-kids li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.qk-name { font-weight: 700; flex: 1; }
+.quest-st { display: inline-flex; align-items: center; gap: 4px; font-size: .85rem; font-weight: 700; padding: 3px 8px; border-radius: 10px; background: var(--tint); }
+.st-done .quest-st { background: #fff1d6; color: #7a4500; }
+.st-confirmed .quest-st { background: #e3f7ec; color: var(--good); }
+:root[data-theme="dark"] .st-done .quest-st { background: #3a2f16; color: #ffc46b; }
+:root[data-theme="dark"] .st-confirmed .quest-st { background: #173528; }
+:root[data-theme="dark"] .quest-entry .ic:first-child { color: #ffd166; }
+:root[data-cvd="rg"] .st-confirmed .quest-st { background: #e3eeff; }

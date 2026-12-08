@@ -8,6 +8,8 @@ import { canApprove, setContact, chatsFor, dmId, sendMessage, createGroup } from
 import { LangSwitch } from './Login'
 import Chat from './Chat'
 import Settings from './Settings'
+import { QuestsCard, GiveQuest, QuestList } from './AdultQuests'
+import { canGiveQuests, questsFrom } from '../lib/quests'
 import { Appear } from '../components/motion'
 import Icon, { Avatar } from '../components/Icon'
 
@@ -18,12 +20,15 @@ export default function AdultHome() {
   const { me, db, lang, setLang, logout, sound, quiet } = useApp()
   const tr = useTr()
   const [settings, setSettings] = useState(false)
+  const [questView, setQuestView] = useState(null)   // null | 'give' | 'list'
+  const [questSent, setQuestSent] = useState(null)
+  const questWaiting = canGiveQuests(me) ? questsFrom(db, me.id).filter(q => q.status === 'done').length : 0
   const incoming = db.events.filter(e => e.to === me.id && e.status === 'new')
   const libNew = db.events.filter(e => e.type === 'library' && e.status === 'new').length
   const pendingContacts = db.contacts.filter(k => k.status === 'pending' && canApprove(db, me, k)).length
   const tabs = me.role === 'librarian'
     ? [{ id: 'home', icon: 'home', label: tr('Главная', 'Басты', 'Home') }, { id: 'lib', icon: 'library', label: tr('Очередь', 'Кезек', 'Queue'), badge: libNew }]
-    : [{ id: 'home', icon: 'home', label: tr('Главная', 'Басты', 'Home') },
+    : [{ id: 'home', icon: 'home', label: tr('Главная', 'Басты', 'Home'), badge: questWaiting },
        { id: 'signals', icon: 'bell', label: tr('Сигналы', 'Белгілер', 'Signals'), badge: incoming.length },
        { id: 'diary', icon: 'chart', label: tr('Дневник', 'Күнделік', 'Diary') },
        ...(me.role === 'teacher' || me.role === 'parent' ? [{ id: 'safety', icon: 'shield', label: tr('Контакты', 'Байланыстар', 'Contacts'), badge: pendingContacts }] : []),
@@ -39,6 +44,9 @@ export default function AdultHome() {
   }, [incoming.length])
 
   if (settings) return <Settings onBack={() => setSettings(false)} />
+  const openQuests = v => { setQuestView(v); setQuestSent(null); window.scrollTo(0, 0) }
+  if (questView === 'give') return <GiveQuest onBack={() => openQuests(null)} onSent={names => { setQuestView(null); setTab('home'); setQuestSent(names); window.scrollTo(0, 0) }} />
+  if (questView === 'list') return <QuestList onBack={() => openQuests(null)} onGive={() => openQuests('give')} />
   return (
     <main className="adult-main">
       <TopBar title={<span className="title-av"><Avatar user={me} size={34} /> {me.name}</span>} right={<>
@@ -47,7 +55,8 @@ export default function AdultHome() {
       </>} />
       <div className="pad-x row-between"><small className="muted">{tr(ROLE_LABEL[me.role])}</small><LangSwitch lang={lang} setLang={setLang} /></div>
       <div className="pad">
-        {tab === 'home' && <Appear key="home" stagger={0.06}><Overview go={setTab} openKid={openKid} incoming={incoming} libNew={libNew} pendingContacts={pendingContacts} /></Appear>}
+        {tab === 'home' && questSent && <p className="note note-good" role="status"><Icon name="check" size={26} /> <b>{tr(`Квест отправлен: ${questSent}`, `Квест жіберілді: ${questSent}`, `Quest sent: ${questSent}`)}</b></p>}
+        {tab === 'home' && <Appear key="home" stagger={0.06}><Overview go={setTab} openKid={openKid} incoming={incoming} libNew={libNew} pendingContacts={pendingContacts} openQuests={openQuests} /></Appear>}
         {tab === 'signals' && <Appear key="signals"><Signals /></Appear>}
         {tab === 'diary' && <Appear key="diary" stagger={0.08}><Diary cid={diaryKid} setCid={setDiaryKid} /></Appear>}
         {tab === 'safety' && <Safety />}
@@ -60,7 +69,7 @@ export default function AdultHome() {
 }
 
 // Главное меню взрослого: что важно сейчас + быстрые переходы
-function Overview({ go, openKid, incoming, libNew, pendingContacts }) {
+function Overview({ go, openKid, incoming, libNew, pendingContacts, openQuests }) {
   const { db, me, lang } = useApp()
   const tr = useTr()
   if (me.role === 'librarian') {
@@ -85,6 +94,7 @@ function Overview({ go, openKid, incoming, libNew, pendingContacts }) {
       <Stat icon="chat" n={kids.length} label={tr('Мои дети', 'Менің балаларым', 'My kids')} onClick={() => go('chats')} />
     </div>
     {me.role === 'parent' ? kids.map(k => <ChildToday key={k.id} child={k} openKid={openKid} />) : <ClassToday kids={kids} openKid={openKid} />}
+    {canGiveQuests(me) && <QuestsCard open={openQuests} />}
     {(helps.length > 0 || watch.length > 0) && <h2>{tr('Сейчас важно', 'Қазір маңызды', 'Important now')}</h2>}
     <div className="list">
       {helps.map(e => {

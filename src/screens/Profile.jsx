@@ -5,6 +5,7 @@ import { setEventStatus, setProfile, userById } from '../lib/store'
 import { Fade } from '../components/motion'
 import Icon, { Avatar, AVATARS } from '../components/Icon'
 import Banner, { BANNERS } from '../components/Banner'
+import { questsFor, newQuests, starsOf } from '../lib/quests'
 
 // Ответы взрослых, которые ребёнок ещё не видел: «идёт к тебе», «книга готова»
 export function childNotes(db, me) {
@@ -46,12 +47,31 @@ export default function Profile({ onBack, go }) {
           <Icon name="helpHands" size={38} /> {tr('Позвать взрослого', 'Ересекті шақыру', 'Call an adult')}
         </button>
         <div className="list">
+          <QuestsRow go={go} />
           <button className="row" onClick={() => go('stories')}><Icon name="route" size={32} /><b style={{ flex: 1 }}>{tr('Что будет дальше', 'Не болады', 'What happens next')}</b><Icon name="next" size={22} /></button>
         </div>
 
         <button className="btn block" onClick={logout}><Icon name="exit" size={24} /> {tr('Выйти', 'Шығу', 'Log out')}</button>
       </div>
     </main>
+  )
+}
+
+// Квесты в профиле: сколько сейчас, сколько новых, звёзды
+function QuestsRow({ go }) {
+  const { db, me } = useApp()
+  const tr = useTr()
+  const active = questsFor(db, me.id).filter(q => q.status === 'active').length
+  const fresh = newQuests(db, me.id).length
+  const stars = starsOf(db, me.id)
+  return (
+    <button className="row quest-entry" onClick={() => go('quests')}>
+      <Icon name="star" size={32} />
+      <span style={{ flex: 1 }}><b>{tr('Квесты', 'Квесттер', 'Quests')}</b><br />
+        <small className="muted">{tr(`Сейчас: ${active} · звёзд: ${stars}`, `Қазір: ${active} · жұлдыз: ${stars}`, `Now: ${active} · stars: ${stars}`)}</small></span>
+      {fresh > 0 && <span className="quest-new">{tr('Новый', 'Жаңа', 'New')}</span>}
+      <Icon name="next" size={22} />
+    </button>
   )
 }
 

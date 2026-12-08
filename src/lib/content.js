@@ -124,3 +124,17 @@ export const ROLE_LABEL = {
 
 // Простой фильтр недопустимых слов в переписке детей (демо-список)
 export const BLOCKED_WORDS = ['дурак', 'тупой', 'идиот', 'урод', 'лох', 'ақымақ', 'есек', 'жынды', 'stupid', 'idiot', 'dumb', 'loser', 'ugly']
+
+// Готовые квесты (задания от взрослого): заголовок и маленькие шаги
+export const QUEST_TEMPLATES = [
+  { id: 'section', icon: 'run', ru: 'Сходить в секцию', kk: 'Үйірмеге бару', en: 'Go to your club',
+    steps: [{ ru: 'Собрать форму', kk: 'Киімді жинау', en: 'Pack your kit' }, { ru: 'Дойти до секции', kk: 'Үйірмеге жету', en: 'Get to the club' }, { ru: 'Позаниматься', kk: 'Жаттығу', en: 'Do the practice' }] },
+  { id: 'library', icon: 'library', ru: 'Взять книгу в библиотеке', kk: 'Кітапханадан кітап алу', en: 'Get a book from the library',
+    steps: [{ ru: 'Выбрать книгу в Qalai', kk: 'Qalai-да кітап таңдау', en: 'Pick a book in Qalai' }, { ru: 'Показать карточку библиотекарю', kk: 'Карточканы кітапханашыға көрсету', en: 'Show the card to the librarian' }, { ru: 'Взять книгу', kk: 'Кітапты алу', en: 'Take the book' }] },
+  { id: 'hello', icon: 'wave', ru: 'Поздороваться с одноклассником', kk: 'Сыныптасыңмен амандасу', en: 'Say hi to a classmate',
+    steps: [{ ru: 'Выбрать, с кем', kk: 'Кіммен екенін таңдау', en: 'Choose who' }, { ru: 'Сказать «Привет» или показать карточку', kk: '«Сәлем» деу немесе карточканы көрсету', en: 'Say “Hi” or show a card' }] },
+  { id: 'read', icon: 'bookOpen', ru: 'Прочитать 10 страниц', kk: '10 бет оқу', en: 'Read 10 pages', steps: [] },
+  { id: 'home', icon: 'home', ru: 'Помочь дома', kk: 'Үйде көмектесу', en: 'Help at home',
+    steps: [{ ru: 'Спросить, чем помочь', kk: 'Немен көмектесуге болатынын сұрау', en: 'Ask how you can help' }, { ru: 'Сделать', kk: 'Орындау', en: 'Do it' }] },
+  { id: 'walk', icon: 'walk', ru: 'Погулять 20 минут', kk: '20 минут серуендеу', en: 'Go for a 20-minute walk', steps: [] },
+]

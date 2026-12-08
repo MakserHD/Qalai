@@ -1,3 +1,5 @@
+import { QUEST_TEMPLATES } from './content.js'
+
 // Обезличенные тестовые данные для демо
 const DAY = 86400000
 export function makeSeed(now) {
@@ -49,5 +51,20 @@ export function makeSeed(now) {
       { id: 'm4', chat: 'k1', from: 'c1', ts: now - 2 * DAY + 300000, text: '№ 245 и 246' },
     ],
     flags: [],
+    quests: seedQuests(now),
   }
+}
+
+// демо: несколько квестов, чтобы сразу было что показать
+export function seedQuests(now) {
+  const H = 3600000, D = 24 * H
+  const steps = id => QUEST_TEMPLATES.find(t => t.id === id).steps
+  const q = (id, o) => ({ id, stepsDone: o.steps.map(() => o.status !== 'active'), seen: true, ...o })
+  return [
+    q('qs1', { batch: 'bs1', from: 'par1', to: 'c1', tpl: 'section', icon: 'run', steps: steps('section'), due: 'week', ts: now - 2 * H, status: 'active', seen: false }),
+    q('qs2', { batch: 'bs2', from: 't1', to: 'c1', tpl: 'library', icon: 'library', steps: steps('library'), due: 'week', ts: now - D, status: 'done', doneTs: now - 3 * H, feeling: 'good' }),
+    q('qs3', { batch: 'bs2', from: 't1', to: 'c2', tpl: 'library', icon: 'library', steps: steps('library'), due: 'week', ts: now - D, status: 'confirmed', doneTs: now - 20 * H, confirmTs: now - 18 * H }),
+    q('qs4', { batch: 'bs2', from: 't1', to: 'c3', tpl: 'library', icon: 'library', steps: steps('library'), due: 'week', ts: now - D, status: 'active' }),
+    q('qs5', { batch: 'bs3', from: 'par1', to: 'c1', tpl: 'home', icon: 'home', steps: steps('home'), due: null, ts: now - 3 * D, status: 'confirmed', doneTs: now - 2 * D, confirmTs: now - 2 * D + H, feeling: 'ok' }),
+  ]
 }

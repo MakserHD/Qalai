@@ -1,7 +1,7 @@
 // Хранилище демо-данных: localStorage + синхронизация между вкладками.
 // В пилоте этот модуль заменяется на сервер (Supabase/Postgres) с тем же API.
 import { useSyncExternalStore } from 'react'
-import { makeSeed } from './seed'
+import { makeSeed, seedQuests } from './seed'
 
 const KEY = 'qalai-db-v2'
 const listeners = new Set()
@@ -12,7 +12,12 @@ let memoryFallback = null
 function load() {
   try {
     const raw = localStorage.getItem(KEY)
-    if (raw) return JSON.parse(raw)
+    if (raw) {
+      const d = JSON.parse(raw)
+      // старые демо-данные без квестов: добавляем демо-квесты один раз
+      if (!d.quests) { d.quests = seedQuests(Date.now()); save(d, false) }
+      return d
+    }
   } catch { /* localStorage может быть недоступен */ }
   if (memoryFallback) return memoryFallback
   const s = makeSeed(Date.now())
